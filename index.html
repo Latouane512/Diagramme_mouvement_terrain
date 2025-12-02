@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang = fr>
+
+<head>
+    <title>Diagramme en Anneau (Légende Décalée à Droite)</title>
+    <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+    <style>
+        /* Style optionnel pour le centrage */
+        body {
+            font-family: sans-serif;
+            text-align: center;
+        }
+        #vis {
+            /* On peut augmenter la largeur du conteneur si nécessaire */
+            width: 700px; 
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+
+
+    <div id="vis"></div>
+
+    <script type="text/javascript">
+        // Données JSON du graphique
+        var data = [
+            {"Risque": "Effondrement", "Proportion (%)": 39},
+            {"Risque": "Glissement", "Proportion (%)": 26},
+            {"Risque": "Chute de blocs / Éboulement", "Proportion (%)": 23},
+            {"Risque": "Érosion de berges", "Proportion (%)": 7},
+            {"Risque": "Coulée", "Proportion (%)": 5}
+        ];
+
+        // Palette de couleurs terreuses 
+        var color_palette = ["#7B3F00", "#A9A9A9", "#B8860B", "#C0C0C0", "#FFD700"];
+
+        var spec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {"values": data},
+            "title": {
+                "text": "Répartition Mouvements de Terrain (1900-2023, hors RGA)",
+                "fontSize": 16,
+                "anchor": "middle"
+            },
+            "encoding": {
+                "theta": {"field": "Proportion (%)", "stack": true},
+                "color": {
+                    "field": "Risque",
+                    "title": "Type de Mouvement",
+                    "scale": {
+                        "range": color_palette
+                    },
+                    // *** CONFIGURATION DE LA LÉGENDE DÉCALÉE À DROITE ***
+                    "legend": {
+                        "orient": "right", 
+                        "offset": 50, // Décale la légende de 50 pixels vers l'extérieur du graphique
+                        "direction": "vertical", 
+                        "labelFontSize": 12,
+                        "titleFontSize": 14,
+                        "padding": 15
+                    }
+                },
+                "order": {"field": "Proportion (%)", "sort": "descending"},
+                "tooltip": [
+                    {"field": "Risque"},
+                    {"field": "Proportion (%)", "format": ".1f", "title": "Proportion (%)"}
+                ]
+            },
+            "layer": [
+                // Couche 1 : L'anneau (Arc)
+                {
+                    "mark": {"type": "arc", "outerRadius": 140, "innerRadius": 90, "stroke": "#FFFFFF", "strokeWidth": 2}
+                },
+                // Couche 2 : Les étiquettes de texte avec le pourcentage
+                {
+                    "mark": {"type": "text", "radius": 150},
+                    "encoding": {
+                        "text": {"field": "Proportion (%)", "format": ".0f"},
+                        "color": {"value": "black"}
+                    }
+                },
+                // Couche 3 : Texte au centre
+                {
+                    "mark": {"type": "text", "text": "Total 100%"},
+                    "encoding": {
+                        "color": {"value": "#696969"},
+                        "size": {"value": 14}
+                    }
+                }
+            ],
+            "config": {
+                "view": {"stroke": "transparent"},
+                "arc": {"padAngle": 0.02}
+            }
+        };
+
+        // Insérer la spécification Vega-Lite dans le conteneur 'vis'
+        vegaEmbed('#vis', spec, {mode: "vega-lite"}).catch(console.error);
+    </script>
+
+</body>
+</html>
